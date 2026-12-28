@@ -37,9 +37,48 @@ object ExerciseThumbnailRenderer {
         size: Int = 168,
         backdrop: ExerciseBackdrop = ExerciseTheme.SOFT_BLUE.toBackdrop(),
         accentRgb: Int = 0xff5a4e,
+    ): Bitmap = renderStageBitmap(
+        exercise = exercise,
+        sex = sex,
+        library = library,
+        width = size,
+        height = size,
+        backdrop = backdrop,
+        accentRgb = accentRgb,
+        zoom = 1.08f,
+    )
+
+    /**
+     * Renders an arbitrary-aspect ARGB_8888 [Bitmap] of the posed 3D scene (including optional
+     * mistake zoom & form spotlight), matching the OpenGL ES stage framing.
+     */
+    fun renderStageBitmap(
+        exercise: Exercise,
+        sex: ExerciseSex,
+        library: ExerciseLibrary,
+        width: Int,
+        height: Int,
+        backdrop: ExerciseBackdrop = ExerciseTheme.SOFT_BLUE.toBackdrop(),
+        accentRgb: Int = 0xff5a4e,
+        zoom: Float = 1f,
+        mistake: Exercise.Mistake? = null,
+        wrong: Boolean = true,
+        frame: Int? = null,
     ): Bitmap {
-        val pixels = renderPixels(exercise, sex, library, size, backdrop, accentRgb)
-        return Bitmap.createBitmap(pixels, size, size, Bitmap.Config.ARGB_8888)
+        val pixels = renderPixels(
+            exercise = exercise,
+            sex = sex,
+            library = library,
+            width = width,
+            height = height,
+            backdrop = backdrop,
+            accentRgb = accentRgb,
+            zoom = zoom,
+            mistake = mistake,
+            wrong = wrong,
+            frame = frame,
+        )
+        return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
     }
 
     /**
@@ -52,21 +91,57 @@ object ExerciseThumbnailRenderer {
         size: Int = 168,
         backdrop: ExerciseBackdrop = ExerciseTheme.SOFT_BLUE.toBackdrop(),
         accentRgb: Int = 0xff5a4e,
+    ): IntArray = renderPixels(
+        exercise = exercise,
+        sex = sex,
+        library = library,
+        width = size,
+        height = size,
+        backdrop = backdrop,
+        accentRgb = accentRgb,
+        zoom = 1.08f,
+    )
+
+    fun renderPixels(
+        exercise: Exercise,
+        sex: ExerciseSex,
+        library: ExerciseLibrary,
+        width: Int,
+        height: Int,
+        backdrop: ExerciseBackdrop = ExerciseTheme.SOFT_BLUE.toBackdrop(),
+        accentRgb: Int = 0xff5a4e,
+        zoom: Float = 1f,
+        mistake: Exercise.Mistake? = null,
+        wrong: Boolean = true,
+        frame: Int? = null,
     ): IntArray {
         val files = loadCachedFiles(exercise.id, sex, library)
         val skin = Skin(files.clip, files.rig)
-        val midFrame = pickShowcaseFrame(skin)
-        skin.pose(midFrame, GOOD)
+        val targetFrame = (frame ?: pickShowcaseFrame(skin)).coerceIn(0, max(0, skin.frames - 1))
+        val modeWeights = if (mistake != null && wrong) mapOf(mistake.id to 1f) else GOOD
+        skin.pose(targetFrame, modeWeights)
         skin.bend()
 
-        val paint = paintMuscles(skin, exercise.muscles.map { 0.8f * it.share }, 0)
+        val guide = mistake?.let { skin.header.guides[it.id] }
+        val spot = if (guide != null && guide.radius > 0f) {
+            paintSpot(skin, mistake.region, guide.radius)
+        } else null
+        val paint = spot ?: paintMuscles(skin, exercise.muscles.map { 0.8f * it.share }, 0)
+        val tintRgb = when {
+            spot == null -> accentRgb and 0xffffff
+            wrong -> 0xff2417
+            else -> 0x03d173
+        }
+
         val camera = Camera()
         skin.header.camera?.let { camera.show(it, skin.header.bounds) }
-        // Slightly tighter zoom for clean card legibility
-        camera.zoom(1.08f)
-        camera.place(1f)
+        if (guide != null) {
+            camera.look(guide, mistake = true, jump = true)
+        }
+        if (zoom != 1f) camera.zoom(zoom)
+        camera.place(height.toFloat() / width.toFloat())
 
-        val fb = Framebuffer(size, size, backdrop, camera)
+        val fb = Framebuffer(width, height, backdrop, camera)
         fb.drawBackdrop()
 
         val header = skin.header
@@ -102,8 +177,8 @@ object ExerciseThumbnailRenderer {
         // 2. Draw primitive equipment parts (benches, cables, bands, pull-up bars)
         drawPrimitiveParts(fb, header, skin.ends)
 
-        // 3. Draw posed 3D body with anatomical muscle highlighting
-        drawBody(fb, skin, paint, backdrop.body, accentRgb and 0xffffff)
+        // 3. Draw posed 3D body with anatomical muscle or mistake highlighting
+        drawBody(fb, skin, paint, backdrop.body, tintRgb)
 
         return fb.pixels
     }
@@ -394,7 +469,7 @@ object ExerciseThumbnailRenderer {
             val cx = dx * camera.right[0] + dy * camera.right[1] + dz * camera.right[2]
             val cy = dx * camera.up[0] + dy * camera.up[1] + dz * camera.up[2]
             val scale = invSlope / cz
-            sx[idx] = halfW + cx * scale * halfW
+            sx[idx] = halfW + cx * scale * halfH
             sy[idx] = halfH - cy * scale * halfH
             sz[idx] = cz
         }

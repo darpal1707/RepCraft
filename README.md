@@ -19,7 +19,7 @@
 
 | Home & Interactive Body Map | Body-Part Explorer (Live 3D Previews) | 3D Exercise Demo Studio | Dark Mode Form Coach |
 | :---: | :---: | :---: | :---: |
-| <img src="docs/screenshots/home.jpg" alt="RepCraft Home screen with interactive Front/Back Body Map and Body Part Bento Grid" width="210" /> | <img src="docs/screenshots/explorer.jpg" alt="RepCraft Body Part Explorer showing live 3D thumbnails and muscle activation bars on every workout card" width="210" /> | <img src="docs/screenshots/studio_3d.jpg" alt="RepCraft 3D Demo Studio showing Barbell Bench Press with highlighted chest, triceps, and front delts" width="210" /> | <img src="docs/screenshots/form_coach_dark.jpg" alt="RepCraft Dark Mode Form Coach comparing Common Mistake vs Correct Form on Barbell Squat" width="210" /> |
+| <img src="docs/screenshots/home.png" alt="RepCraft Home screen with interactive Front/Back Body Map and Body Part Bento Grid" width="210" /> | <img src="docs/screenshots/explorer.png" alt="RepCraft Body Part Explorer showing live 3D thumbnails and muscle activation bars on every workout card" width="210" /> | <img src="docs/screenshots/studio_3d.png" alt="RepCraft 3D Demo Studio showing Barbell Bench Press with highlighted chest, triceps, and front delts" width="210" /> | <img src="docs/screenshots/form_coach_dark.png" alt="RepCraft Dark Mode Form Coach comparing Common Mistake vs Correct Form on Barbell Squat" width="210" /> |
 
 ### Real-Time 3D Workout Card Thumbnails
 

@@ -113,6 +113,13 @@ fun ExerciseDemoScreen(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onBack: () -> Unit,
+    initialFrame: Int = 0,
+    initialSpeed: Float = 1f,
+    initialMistake: Exercise.Mistake? = null,
+    initialShowWrong: Boolean = true,
+    initialCameraMoved: Boolean = false,
+    initialShowGestureHint: Boolean = true,
+    stageOverride: (@Composable (Modifier) -> Unit)? = null,
 ) {
     val cs = MaterialTheme.colorScheme
     val systemDark = isSystemInDarkTheme()
@@ -125,17 +132,17 @@ fun ExerciseDemoScreen(
     val exercise = item.exercise
 
     var playing by remember { mutableStateOf(true) }
-    var speed by remember { mutableFloatStateOf(1f) }
-    var frame by remember(exercise.id) { mutableIntStateOf(0) }
+    var speed by remember { mutableFloatStateOf(initialSpeed) }
+    var frame by remember(exercise.id) { mutableIntStateOf(initialFrame) }
     var seekFrame by remember(exercise.id) { mutableStateOf<Int?>(null) }
     var selectedMuscle by remember(exercise.id) { mutableIntStateOf(0) }
-    var activeMistake by remember(exercise.id) { mutableStateOf<Exercise.Mistake?>(null) }
-    var showWrongForm by remember(exercise.id) { mutableStateOf(true) }
-    var ready by remember(exercise.id, sex) { mutableStateOf(false) }
+    var activeMistake by remember(exercise.id) { mutableStateOf(initialMistake) }
+    var showWrongForm by remember(exercise.id) { mutableStateOf(initialShowWrong) }
+    var ready by remember(exercise.id, sex) { mutableStateOf(stageOverride != null) }
     var error by remember(exercise.id, sex) { mutableStateOf<String?>(null) }
-    var cameraMoved by remember(exercise.id) { mutableStateOf(false) }
+    var cameraMoved by remember(exercise.id) { mutableStateOf(initialCameraMoved) }
     var resetSignal by remember(exercise.id) { mutableIntStateOf(0) }
-    var showGestureHint by remember { mutableStateOf(true) }
+    var showGestureHint by remember { mutableStateOf(initialShowGestureHint) }
     var backdropToast by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
@@ -192,33 +199,37 @@ fun ExerciseDemoScreen(
                 .fillMaxWidth()
                 .background(stageEdge),
         ) {
-            ExercisePlayer(
-                exercise = exercise,
-                library = library,
-                modifier = Modifier.fillMaxSize(),
-                sex = sex,
-                playing = playing,
-                speed = speed,
-                frame = seekFrame,
-                mistake = activeMistake,
-                wrong = showWrongForm,
-                muscle = selectedMuscle,
-                backdrop = stageBackdrop,
-                accent = muscleAccent,
-                resetCameraSignal = resetSignal,
-                onReady = { ready = true },
-                onCameraMoved = {
-                    cameraMoved = true
-                    showGestureHint = false
-                },
-                onMuscle = { hit ->
-                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    selectedMuscle = hit
-                    if (hit != 0) activeMistake = null
-                },
-                onFrame = { frame = it },
-                onError = { error = it.message ?: it.toString() },
-            )
+            if (stageOverride != null) {
+                stageOverride(Modifier.fillMaxSize())
+            } else {
+                ExercisePlayer(
+                    exercise = exercise,
+                    library = library,
+                    modifier = Modifier.fillMaxSize(),
+                    sex = sex,
+                    playing = playing,
+                    speed = speed,
+                    frame = seekFrame,
+                    mistake = activeMistake,
+                    wrong = showWrongForm,
+                    muscle = selectedMuscle,
+                    backdrop = stageBackdrop,
+                    accent = muscleAccent,
+                    resetCameraSignal = resetSignal,
+                    onReady = { ready = true },
+                    onCameraMoved = {
+                        cameraMoved = true
+                        showGestureHint = false
+                    },
+                    onMuscle = { hit ->
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        selectedMuscle = hit
+                        if (hit != 0) activeMistake = null
+                    },
+                    onFrame = { frame = it },
+                    onError = { error = it.message ?: it.toString() },
+                )
+            }
 
             // Smooth Loading Veil until first 3D frame renders
             androidx.compose.animation.AnimatedVisibility(
