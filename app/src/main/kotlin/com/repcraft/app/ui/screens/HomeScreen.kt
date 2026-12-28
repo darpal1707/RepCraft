@@ -46,6 +46,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.repcraft.app.data.CatalogSnapshot
+import com.repcraft.app.data.ExerciseThumbnail
+import com.repcraft.app.data.ExerciseThumbnailCache
 import com.repcraft.app.data.UserPrefsState
 import com.repcraft.app.model.BodyPart
 import com.repcraft.app.model.ExerciseItem
@@ -60,6 +62,7 @@ import com.repcraft.app.ui.theme.bodyPartColors
 fun HomeScreen(
     catalog: CatalogSnapshot,
     prefs: UserPrefsState,
+    thumbnailCache: ExerciseThumbnailCache,
     onOpenBodyPart: (BodyPart) -> Unit,
     onOpenStyle: (TrainingStyle) -> Unit,
     onOpenFavorites: () -> Unit,
@@ -314,6 +317,8 @@ fun HomeScreen(
                         items(recents, key = { "recent_${it.id}" }) { item ->
                             QuickDemoCard(
                                 item = item,
+                                sex = prefs.defaultSex,
+                                thumbnailCache = thumbnailCache,
                                 onClick = { onOpenExercise(item, recents) },
                             )
                         }
@@ -337,6 +342,8 @@ fun HomeScreen(
                     itemsIndexed(catalog.featured, key = { _, it -> "feat_${it.id}" }) { _, item ->
                         QuickDemoCard(
                             item = item,
+                            sex = prefs.defaultSex,
+                            thumbnailCache = thumbnailCache,
                             onClick = { onOpenExercise(item, catalog.featured) },
                         )
                     }
@@ -583,26 +590,55 @@ private fun TrainingStyleChipCard(
 @Composable
 private fun QuickDemoCard(
     item: ExerciseItem,
+    sex: app.talktofit.exerciseplayer.ExerciseSex,
+    thumbnailCache: ExerciseThumbnailCache,
     onClick: () -> Unit,
 ) {
     val colors = bodyPartColors(item.primaryBodyPart)
     val cs = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier
-            .width(214.dp)
+            .width(256.dp)
             .elasticClickable(pressedScale = 0.94f, shape = MaterialTheme.shapes.large, onClick = onClick),
         shape = MaterialTheme.shapes.large,
         color = cs.surfaceContainerLow,
         tonalElevation = 2.dp,
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+        Row(
+            modifier = Modifier.padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            Box {
+                ExerciseThumbnail(
+                    exercise = item.exercise,
+                    sex = sex,
+                    cache = thumbnailCache,
+                    size = 80.dp,
+                    cornerRadius = 18.dp,
+                )
+                Surface(
+                    shape = CircleShape,
+                    color = colors.accent,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(5.dp)
+                        .size(24.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.PlayArrow,
+                            contentDescription = "Launch 3D demo",
+                            tint = Color.White,
+                            modifier = Modifier.size(15.dp),
+                        )
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Surface(
                     shape = CircleShape,
@@ -612,46 +648,24 @@ private fun QuickDemoCard(
                         text = item.primaryMuscle,
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.onContainer,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                     )
                 }
-                Surface(
-                    shape = CircleShape,
-                    color = colors.accent,
-                    modifier = Modifier.size(32.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.PlayArrow,
-                            contentDescription = "Launch 3D demo",
-                            tint = Color.White,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-                }
-            }
-            Text(
-                text = item.name,
-                style = MaterialTheme.typography.titleMedium,
-                color = cs.onSurface,
-                maxLines = 2,
-                minLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
                 Text(
-                    text = item.equipment.label,
+                    text = item.name,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = cs.onSurface,
+                    maxLines = 2,
+                    minLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = "${item.equipment.label} · ${item.exercise.mistakes.size} checks",
                     style = MaterialTheme.typography.labelSmall,
                     color = cs.onSurfaceVariant,
-                )
-                Text("•", color = cs.outline)
-                Text(
-                    text = "${item.exercise.mistakes.size} form checks",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = cs.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

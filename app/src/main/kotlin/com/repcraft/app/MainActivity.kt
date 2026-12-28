@@ -74,6 +74,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val repository = ExerciseRepository(applicationContext)
         val preferences = AppPreferences(applicationContext)
+        val thumbnailCache = com.repcraft.app.data.ExerciseThumbnailCache(applicationContext, repository.library)
 
         setContent {
             val prefs by preferences.state.collectAsState()
@@ -100,6 +101,7 @@ class MainActivity : ComponentActivity() {
                 RepCraftApp(
                     repository = repository,
                     preferences = preferences,
+                    thumbnailCache = thumbnailCache,
                 )
             }
         }
@@ -110,6 +112,7 @@ class MainActivity : ComponentActivity() {
 private fun RepCraftApp(
     repository: ExerciseRepository,
     preferences: AppPreferences,
+    thumbnailCache: com.repcraft.app.data.ExerciseThumbnailCache,
 ) {
     val prefs by preferences.state.collectAsState()
     var catalog by remember { mutableStateOf<CatalogSnapshot?>(null) }
@@ -206,6 +209,7 @@ private fun RepCraftApp(
             Route.Home -> HomeScreen(
                 catalog = snapshot,
                 prefs = prefs,
+                thumbnailCache = thumbnailCache,
                 onOpenBodyPart = { route = Route.Explorer(ExplorerTarget.ByBodyPart(it)) },
                 onOpenStyle = { route = Route.Explorer(ExplorerTarget.ByStyle(it)) },
                 onOpenFavorites = { route = Route.Explorer(ExplorerTarget.Favorites) },
@@ -218,6 +222,8 @@ private fun RepCraftApp(
                 target = current.target,
                 catalog = snapshot,
                 favorites = prefs.favorites,
+                sex = prefs.defaultSex,
+                thumbnailCache = thumbnailCache,
                 onBack = { route = Route.Home },
                 onToggleFavorite = preferences::toggleFavorite,
                 onOpenExercise = ::openExercise,

@@ -22,8 +22,12 @@ class ExerciseLibrary private constructor(private val read: (path: String) -> By
 
     internal fun picture(sex: ExerciseSex) = read("skins/${sex.key}.jpg")
 
+    internal fun readClip(id: String, sex: ExerciseSex): Asset = Asset.clip(read("clips/$id-${sex.key}.bin"))
+
+    internal fun readShared(folder: String, name: String): Asset = shared(folder, name)
+
     internal fun files(id: String, sex: ExerciseSex): ClipFiles {
-        val clip = Asset.clip(read("clips/$id-${sex.key}.bin"))
+        val clip = readClip(id, sex)
         val header = clip.header
         val rig = shared("rigs", header.rig)
         if (rig.hash() != header.rigHash) throw IOException("$id was made for another rig")

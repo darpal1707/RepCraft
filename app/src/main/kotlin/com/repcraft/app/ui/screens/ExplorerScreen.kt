@@ -57,8 +57,11 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.talktofit.exerciseplayer.ExerciseSex
 import com.repcraft.app.data.CatalogSnapshot
 import com.repcraft.app.data.ExerciseRepository
+import com.repcraft.app.data.ExerciseThumbnail
+import com.repcraft.app.data.ExerciseThumbnailCache
 import com.repcraft.app.model.BodyPart
 import com.repcraft.app.model.EquipmentType
 import com.repcraft.app.model.ExerciseItem
@@ -82,6 +85,8 @@ fun ExplorerScreen(
     target: ExplorerTarget,
     catalog: CatalogSnapshot,
     favorites: Set<String>,
+    sex: ExerciseSex,
+    thumbnailCache: ExerciseThumbnailCache,
     onBack: () -> Unit,
     onToggleFavorite: (String) -> Unit,
     onOpenExercise: (ExerciseItem, List<ExerciseItem>) -> Unit,
@@ -431,6 +436,8 @@ fun ExplorerScreen(
                 items(filtered, key = { it.id }) { item ->
                     ExerciseCatalogCard(
                         item = item,
+                        sex = sex,
+                        thumbnailCache = thumbnailCache,
                         isFavorite = item.id in favorites,
                         onToggleFavorite = { onToggleFavorite(item.id) },
                         onClick = { onOpenExercise(item, filtered) },
@@ -488,6 +495,8 @@ private fun ElasticFilterChip(
 @Composable
 private fun ExerciseCatalogCard(
     item: ExerciseItem,
+    sex: ExerciseSex,
+    thumbnailCache: ExerciseThumbnailCache,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
     onClick: () -> Unit,
@@ -508,14 +517,42 @@ private fun ExerciseCatalogCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                // Live 3D pose preview thumbnail on the left side of every workout card
+                Box {
+                    ExerciseThumbnail(
+                        exercise = item.exercise,
+                        sex = sex,
+                        cache = thumbnailCache,
+                        size = 74.dp,
+                        cornerRadius = 18.dp,
+                    )
+                    Surface(
+                        shape = CircleShape,
+                        color = colors.accent,
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .padding(4.dp)
+                            .size(22.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.PlayArrow,
+                                contentDescription = "Open 3D demo",
+                                tint = Color.White,
+                                modifier = Modifier.size(14.dp),
+                            )
+                        }
+                    }
+                }
+
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(5.dp),
@@ -554,12 +591,12 @@ private fun ExerciseCatalogCard(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                             )
                         }
-                        Text(
-                            text = String.format(Locale.US, "%.1fs · %d checks", item.durationSeconds, item.exercise.mistakes.size),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = cs.onSurfaceVariant,
-                        )
                     }
+                    Text(
+                        text = String.format(Locale.US, "%.1fs · %d form checks", item.durationSeconds, item.exercise.mistakes.size),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = cs.onSurfaceVariant,
+                    )
                 }
 
                 ElasticFavoriteButton(
@@ -567,21 +604,6 @@ private fun ExerciseCatalogCard(
                     onToggle = onToggleFavorite,
                     size = 38.dp,
                 )
-
-                Surface(
-                    shape = CircleShape,
-                    color = colors.accent,
-                    modifier = Modifier.size(38.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.PlayArrow,
-                            contentDescription = "Open 3D demo",
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
             }
 
             // Muscle activation mini-bars
