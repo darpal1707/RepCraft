@@ -2,7 +2,7 @@
 
 # RepCraft
 
-**Native Android Material You 3D Exercise & Form-Coaching App (`v1.0.0`)**
+**Native Android Material You 3D Exercise & Form-Coaching App (`v1.0.1`)**
 
 680 interactive 3D exercise demos on male and female anatomical models—organized by body part, with live 3D pose thumbnails on every workout card, muscle isolation, and common-mistake vs. correct-form comparisons.
 
@@ -57,8 +57,8 @@ Every one of the **680 exercises** renders its own posed 3D preview thumbnail (w
 
 Grab the latest compressed Android build from **[Releases](https://github.com/darpal1707/RepCraft/releases/latest)**:
 
-1. Download `RepCraft-v1.0.0-android.apk.zip` (~163 MB compressed; includes all 680 offline 3D clips, rigs, skins, and gym equipment).
-2. Unzip to extract `RepCraft-v1.0.0-android.apk`.
+1. Download `RepCraft-v1.0.1-android.apk.zip` (~163 MB compressed; includes all 680 offline 3D clips, rigs, skins, and gym equipment).
+2. Unzip to extract `RepCraft-v1.0.1-android.apk`.
 3. Install on any **Android 12+ (API 31+)** device with OpenGL ES 3.0.
 
 ## Building & Testing from Source

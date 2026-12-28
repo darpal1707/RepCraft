@@ -108,7 +108,7 @@ fun StudioSettingsSheet(
                         color = cs.primaryContainer,
                     ) {
                         Text(
-                            text = "RepCraft v1.0.0",
+                            text = "RepCraft v1.0.1",
                             style = MaterialTheme.typography.labelSmall,
                             color = cs.onPrimaryContainer,
                             modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
