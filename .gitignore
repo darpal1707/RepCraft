@@ -1,0 +1,21 @@
+# Gradle & build outputs
+.gradle/
+build/
+**/build/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.zip
+*.tar.gz
+
+# Local environment
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+.cxx/
+captures/
+.externalNativeBuild/
