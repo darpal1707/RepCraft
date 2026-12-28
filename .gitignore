@@ -2,6 +2,8 @@
 .gradle/
 build/
 **/build/
+release/
+dist/
 *.apk
 *.aab
 *.ap_
